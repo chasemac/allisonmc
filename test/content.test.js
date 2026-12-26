@@ -69,12 +69,12 @@ test("pages link to real files and do not load the old template", () => {
     for (const match of html.matchAll(/href="([^"]+)"/g)) {
       const href = match[1];
       if (href.startsWith("http") || href.startsWith("#")) continue;
-      assert.equal(existsSync(href.split("#")[0]), true, `${page} -> ${href}`);
+      assert.equal(existsSync(href.split("#")[0].replace(/^\//, "")), true, `${page} -> ${href}`);
     }
     for (const match of html.matchAll(/src="([^"]+)"/g)) {
       const src = match[1];
       if (src.startsWith("http")) continue;
-      assert.equal(existsSync(src), true, `${page} -> ${src}`);
+      assert.equal(existsSync(src.replace(/^\//, "")), true, `${page} -> ${src}`);
     }
     for (const anchor of html.match(/<a [^>]*target="_blank"[^>]*>/g) || []) {
       assert.match(anchor, /rel="noopener noreferrer"/);

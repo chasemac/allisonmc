@@ -39,7 +39,8 @@ test("the site uses the Evergreen + Slate palette with readable text", () => {
 test("every designer page has the nav, the header wordmark, the CTA and the delivery lines", () => {
   for (const page of SITE_PAGES) {
     const html = read(page);
-    assert.match(html, /<link href="css\/site\.css" rel="stylesheet" \/>/, page);
+    const prefix = page === "404.html" ? "/" : "";
+    assert.ok(html.includes(`<link href="${prefix}css/site.css" rel="stylesheet" />`), page);
     assert.equal(html.includes("css/styles.css"), false, page);
     const nav = html.match(/<ul id="primary-nav">([\s\S]*?)<\/ul>/)[1];
     assert.deepEqual([...nav.matchAll(/<a [^>]*>([^<]+)<\/a>/g)].map((m) => m[1]), ["Work", "Services", "About", "Inquire", "Start a Project"], page);
@@ -48,7 +49,7 @@ test("every designer page has the nav, the header wordmark, the CTA and the deli
     for (const line of ["Based in Costa Mesa, California", "Serving Orange County in person", "Select services available remotely"]) {
       assert.equal(html.includes(line), true, `${page}: ${line}`);
     }
-    assert.match(html, /<a href="view\.html">Client project access<\/a>/, page);
+    assert.ok(html.includes(`<a href="${prefix}view.html">Client project access</a>`), page);
     assert.equal(/musings|legacy-home|Blog|Shop|Handmade/.test(visible(html)), false, page);
   }
 });
@@ -115,7 +116,7 @@ test("photo slots show the chosen McElroy photos, never placeholders, stock or A
   }
   for (const page of SITE_PAGES) {
     for (const img of read(page).match(/<img\b[^>]*>/g) || []) {
-      assert.match(img, /src="assets\/img\/(wordmark-|kitchen-k0[1-5]|allison-a01)/, `${page} has an unexpected image: ${img}`);
+      assert.match(img, /src="\/?assets\/img\/(wordmark-|kitchen-k0[1-5]|allison-a01)/, `${page} has an unexpected image: ${img}`);
       if (!/wordmark-/.test(img)) {
         assert.match(img, /alt="[^"]{10,}"|alt="Allison McElroy"/, `${page} photo needs alt text: ${img}`);
         assert.match(img, / width="\d+" height="\d+"/, `${page} photo needs dimensions: ${img}`);
@@ -231,7 +232,7 @@ test("hidden legacy pages are preserved, not linked and not indexed", () => {
     assert.match(read(page), /<meta name="robots" content="noindex" \/>/, page);
   }
   for (const page of SITE_PAGES) {
-    assert.equal(/href="(musings|legacy-home)\.html"/.test(read(page)), false, page);
+    assert.equal(/href="\/?(musings|legacy-home)\.html"/.test(read(page)), false, page);
   }
 });
 
