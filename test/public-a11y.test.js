@@ -179,7 +179,18 @@ test("public pages lazy-load the footer wordmark and the missing page is not ind
 test("robots.txt and the sitemap cover the public pages and hide the private ones", () => {
   const robots = readFileSync("robots.txt", "utf8");
   assert.match(robots, /Sitemap: https:\/\/allisonmc\.com\/sitemap\.xml/);
-  for (const path of ["/view", "/api/", "/musings", "/legacy-home.html"]) assert.match(robots, new RegExp(`Disallow: ${path.replaceAll("/", "\\/")}`));
+  for (const path of ["/view", "/api/", "/legacy-home.html"]) assert.match(robots, new RegExp(`Disallow: ${path.replaceAll("/", "\\/")}`));
+  // Googlebot must be able to recrawl /musings and /musings.html to see noindex.
+  assert.equal(/Disallow:\s*\/musings/.test(robots), false);
+  const musings = readFileSync("musings.html", "utf8");
+  assert.match(musings, /<meta name="robots" content="noindex" \/>/);
+  for (const path of ["/musings", "/musings/", "/musings.html"]) {
+    assert.equal(publicRelativePath(path), "musings.html", path);
+  }
+  const rewrites = JSON.parse(readFileSync("vercel.json", "utf8")).rewrites;
+  for (const source of ["/musings", "/musings/"]) {
+    assert.equal(rewrites.some((rule) => rule.source === source && rule.destination === "/musings.html"), true, source);
+  }
   const sitemap = readFileSync("sitemap.xml", "utf8");
   for (const loc of [
     "https://allisonmc.com/",
