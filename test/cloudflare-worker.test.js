@@ -121,3 +121,13 @@ test("the workers.dev test address is noindex", async () => {
   const api = await worker.fetch(new Request("https://allisonmc.example.workers.dev/api/session"), unconfigured);
   assert.equal(api.headers.get("x-robots-tag"), "noindex");
 });
+
+test("an oversized code submission is refused with 413 and sets no cookie", async () => {
+  clearServiceCache();
+  const big = JSON.stringify({ code: "a".repeat(5000) });
+  const res = await worker.fetch(get("/api/access", { method: "POST", headers: { "content-type": "application/json" }, body: big }), memory);
+  assert.equal(res.status, 413);
+  assert.equal(res.headers.get("set-cookie"), null);
+  assert.equal(res.headers.get("cache-control"), "private, no-store");
+  clearServiceCache();
+});

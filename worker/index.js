@@ -100,7 +100,11 @@ async function apiRequest(request) {
   const ip = request.headers.get("cf-connecting-ip");
   if (ip) headers.set("x-vercel-forwarded-for", ip);
   const init = { method: request.method, headers, redirect: "manual" };
-  if (request.method !== "GET" && request.method !== "HEAD") init.body = await request.arrayBuffer();
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    // Pass the stream through so the router keeps its own size limit and stops early.
+    init.body = request.body;
+    init.duplex = "half";
+  }
   return new Request(request.url, init);
 }
 
